@@ -56,7 +56,9 @@
           <el-input v-model="category.name" autocomplete="off"></el-input>
         </el-form-item>
         <el-form-item :label-width="formLabelWidth" label="图标">
-          <el-input v-model="category.icon" autocomplete="off"></el-input>
+<!--          <el-input v-model="category.icon" autocomplete="off"></el-input>-->
+          <single-upload :url="category.icon" prefix="categoryicon" @url-uploaded="handleUploaded">
+          </single-upload>
         </el-form-item>
         <el-form-item :label-width="formLabelWidth" label="计量单位">
           <el-input v-model="category.productUnit" autocomplete="off"></el-input>
@@ -71,7 +73,9 @@
 </template>
 
 <script>
+import SingleUpload from '@/components/upload/singleUpload.vue'
 export default {
+  components: {SingleUpload},
   data () {
     return {
       pCids: [],
@@ -92,6 +96,12 @@ export default {
     }
   },
   methods: {
+    // 处理上传回调
+    handleUploaded (url) {
+      console.log('Received URL in parent:', url)
+      // 在这里处理接收到的 logo，例如保存到状态或进行其他操作
+      this.category.icon = url
+    },
     // 批量保存拖拽修改
     batchSaveDrop () {
       this.canDrop = false
@@ -208,7 +218,7 @@ export default {
     },
     // 编辑节点
     edit (data) {
-      console.log(data)
+      console.log('editcategory', data)
       this.dialogVisible = true
       this.dialogTitle = '编辑分类'
       this.dialogType = false
@@ -223,10 +233,10 @@ export default {
         this.category.catId = data.category.catId
         this.category.icon = data.category.icon
         this.category.productUnit = data.category.productUnit
-        this.category.catLevel = data.catLevel * 1
-        this.category.parentCid = data.parentCid
-        this.category.showStatus = data.showStatus
-        this.category.sort = data.sort
+        this.category.catLevel = data.category.catLevel * 1
+        this.category.parentCid = data.category.parentCid
+        this.category.showStatus = data.category.showStatus
+        this.category.sort = data.category.sort
       })
     },
     // 删除单个节点
