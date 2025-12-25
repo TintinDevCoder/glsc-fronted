@@ -53,8 +53,8 @@
             style="width: 100px; height: 80px; cursor: pointer;"
             @click="openPreview(scope.row.logo)"
           />
-          <el-dialog :visible.sync="dialogPicVisible" :modal="true">
-            <img :src="previewImage" style="width: 100%; height: auto;" />
+          <el-dialog :modal="true" :visible.sync="dialogPicVisible">
+            <img :src="previewImage" style="width: 100%; height: auto;"/>
             <span slot="footer" class="dialog-footer">
         <el-button @click="dialogPicVisible = false">关闭</el-button>
       </span>
@@ -103,6 +103,7 @@
         label="操作"
         width="150">
         <template slot-scope="scope">
+          <el-button size="small" type="text" @click="updateCatelogHandle(scope.row.brandId)">关联分类</el-button>
           <el-button size="small" type="text" @click="addOrUpdateHandle(scope.row.brandId)">修改</el-button>
           <el-button size="small" type="text" @click="deleteHandle(scope.row.brandId)">删除</el-button>
         </template>
@@ -119,12 +120,42 @@
     </el-pagination>
     <!-- 弹窗, 新增 / 修改 -->
     <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></add-or-update>
+
+    <el-dialog :visible.sync="cateRelationDialogVisible" title="关联分类" width="30%">
+      <el-popover v-model="popCatelogSelectVisible" placement="right-end">
+        <category-cascader :catelogPath.sync="catelogPath"></category-cascader>
+        <div style="text-align: right; margin: 0">
+          <el-button size="mini" type="text" @click="popCatelogSelectVisible = false">取消</el-button>
+          <el-button size="mini" type="primary" @click="addCatelogSelect">确定</el-button>
+        </div>
+        <el-button slot="reference">新增关联</el-button>
+      </el-popover>
+      <el-table :data="cateRelationTableData" style="width: 100%">
+        <el-table-column label="id" prop="id"></el-table-column>
+        <el-table-column label="品牌名" prop="brandName"></el-table-column>
+        <el-table-column label="分类名" prop="catelogName"></el-table-column>
+        <el-table-column align="center" fixed="right" header-align="center" label="操作">
+          <template slot-scope="scope">
+            <el-button
+              size="small"
+              type="text"
+              @click="deleteCateRelationHandle(scope.row.id,scope.row.brandId)"
+            >移除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="cateRelationDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="cateRelationDialogVisible = false">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import AddOrUpdate from './brand-add-or-update'
-
+import CategoryCascader from '../common/category-cascader'
 export default {
   data () {
     return {
@@ -139,16 +170,62 @@ export default {
       dataListSelections: [],
       addOrUpdateVisible: false,
       dialogPicVisible: false,  // 控制dialog的显示
-      previewImage: ''       // 预览图片的URL
+      previewImage: '',       // 预览图片的URL
+      cateRelationDialogVisible: false,
+      popCatelogSelectVisible: false,
+      catelogPath: [],
+      cateRelationTableData: []
     }
   },
   components: {
-    AddOrUpdate
+    AddOrUpdate,
+    CategoryCascader
   },
   activated () {
     this.getDataList()
   },
   methods: {
+    addCatelogSelect () {
+      // {"brandId":1,"catelogId":2}
+      this.popCatelogSelectVisible = false
+      this.$http({
+        url: this.$http.adornUrl('/product/categorybrandrelation/save'),
+        method: 'post',
+        data: this.$http.adornData({
+          brandId: this.brandId,
+          catelogId: this.catelogPath[this.catelogPath.length - 1]
+        }, false)
+      }).then(({data}) => {
+        this.getCateRelation()
+      })
+    },
+    deleteCateRelationHandle (id, brandId) {
+      this.$http({
+        url: this.$http.adornUrl('/product/categorybrandrelation/delete'),
+        method: 'post',
+        data: this.$http.adornData([id], false)
+      }).then(({data}) => {
+        this.getCateRelation()
+      })
+    },
+    // 打开关联分类弹窗
+    updateCatelogHandle (brandId) {
+      this.cateRelationDialogVisible = true
+      this.brandId = brandId
+      this.getCateRelation()
+    },
+    getCateRelation () {
+      this.$http({
+        url: this.$http.adornUrl('/product/categorybrandrelation/catelog/list'),
+        method: 'get',
+        params: this.$http.adornParams({
+          brandId: this.brandId
+        })
+      }).then(({data}) => {
+        console.log('categorybrandrelation', data)
+        this.cateRelationTableData = data.data.list
+      })
+    },
     // 打开图片预览弹窗
     openPreview (imageUrl) {
       this.previewImage = imageUrl // 设置预览图片的URL
