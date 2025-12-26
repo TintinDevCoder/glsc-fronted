@@ -9,7 +9,7 @@
         <el-input v-model="dataForm.name" placeholder="品牌名"></el-input>
       </el-form-item>
       <el-form-item label="品牌logo地址" prop="logo">
-        <single-upload :url="dataForm.logo" prefix="logo" @url-uploaded="handleLogoUploaded">
+        <single-upload :url="dataForm.logo" prefix="logo" @url-uploaded="handleUploaded">
         </single-upload>
       </el-form-item>
       <el-form-item label="介绍" prop="descript">
@@ -103,10 +103,10 @@ export default {
   },
   methods: {
     // 处理子组件上传成功的事件
-    handleLogoUploaded (logo) {
-      console.log('Received logo URL in parent:', logo)
+    handleUploaded (url) {
+      console.log('Received URL in parent:', url)
       // 在这里处理接收到的 logo，例如保存到状态或进行其他操作
-      this.dataForm.logo = logo
+      this.dataForm.logo = url
     },
     init (id) {
       this.dataForm.brandId = id || 0

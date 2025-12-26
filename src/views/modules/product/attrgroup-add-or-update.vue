@@ -106,40 +106,21 @@ export default {
               this.dataForm.descript = data.attrGroup.descript
               this.dataForm.icon = data.attrGroup.icon
               this.dataForm.catelogId = data.attrGroup.catelogId
-              this.findCategoryPath(this.options, this.dataForm.catelogId)
-              // 反转数组顺序
-              this.dataForm.catelogIds = this.dataForm.catelogIds.reverse()
-              console.log('dataForm.catelogIds', this.dataForm.catelogIds)
+              // 获取分类路径
+              this.$http({
+                url: this.$http.adornUrl(`product/category/path/${this.dataForm.catelogId}`),
+                method: 'get',
+                data: this.$http.adornParams({})
+              }).then(({data}) => {
+                console.log(data)
+                if (data && data.code === 0) {
+                  this.dataForm.catelogIds = data.data
+                }
+              })
             }
           })
         }
       })
-    },
-    // 递归查找整条分类路径
-    findCategoryPath (options, targetId) {
-      if (options == null) return false
-
-      // 检查是否是数组，如果是数组则遍历每一个子节点
-      const isArray = Array.isArray(options)
-      const nodes = isArray ? options : [options]
-
-      for (let i = 0; i < nodes.length; i++) {
-        const node = nodes[i]
-
-        // 检查当前节点的 ID
-        if (node.catId === targetId) {
-          this.dataForm.catelogIds.push(node.catId)
-          return true
-        }
-
-        // 如果当前节点有子节点，进行递归查找
-        if (node.children != null && this.findCategoryPath(node.children, targetId)) {
-          this.dataForm.catelogIds.push(node.catId)
-          return true
-        }
-      }
-
-      return false // 如果未找到目标 ID，返回 false
     },
     // 表单提交
     dataFormSubmit () {
