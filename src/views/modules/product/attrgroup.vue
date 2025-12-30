@@ -88,6 +88,7 @@
               label="操作"
               width="150">
               <template slot-scope="scope">
+                <el-button size="small" type="text" @click="relationHandle(scope.row.attrGroupId)">关联</el-button>
                 <el-button size="small" type="text" @click="addOrUpdateHandle(scope.row.attrGroupId)">修改</el-button>
                 <el-button size="small" type="text" @click="deleteHandle(scope.row.attrGroupId)">删除</el-button>
               </template>
@@ -104,6 +105,9 @@
           </el-pagination>
           <!-- 弹窗, 新增 / 修改 -->
           <add-or-update v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></add-or-update>
+
+          <!-- 修改关联关系 -->
+          <relation-update v-if="relationVisible" ref="relationUpdate" @refreshData="getDataList"></relation-update>
         </div>
       </el-col>
     </el-row>
@@ -114,7 +118,7 @@
 <script>
 import Category from '../common/category.vue'
 import AddOrUpdate from './attrgroup-add-or-update'
-
+import RelationUpdate from './attr-group-relation'
 export default {
   data () {
     return {
@@ -128,17 +132,26 @@ export default {
       dataListLoading: false,
       dataListSelections: [],
       addOrUpdateVisible: false,
-      selectCategoryId: 0
+      selectCategoryId: 0,
+      relationVisible: false
     }
   },
   components: {
     Category,
-    AddOrUpdate
+    AddOrUpdate,
+    RelationUpdate
   },
   activated () {
     this.getDataList()
   },
   methods: {
+    // 处理分组与属性的关联
+    relationHandle (groupId) {
+      this.relationVisible = true
+      this.$nextTick(() => {
+        this.$refs.relationUpdate.init(groupId)
+      })
+    },
     // 节点点击事件
     handleCategoryClick (data, node, component) {
       console.log('CategoryClick', data, node, component)
