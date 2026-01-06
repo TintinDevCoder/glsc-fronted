@@ -14,11 +14,12 @@
       v-model="paths"
       :options="options"
       :props="defaultProps"
-      :show-all-levels="false"></el-cascader>
+      :show-all-levels="true"></el-cascader>
   </div>
 </template>
 
 <script>
+import PubSub from 'pubsub-js'
 export default {
   components: {},
   // 接受父组件传来的值
@@ -48,6 +49,7 @@ export default {
     },
     paths (v) {
       this.$emit('update:catelogPath', v)
+      PubSub.publish('catPath', v)
     }
   },
   // 方法集合

@@ -12,7 +12,7 @@
     >
       <i class="el-icon-plus avatar-uploader-icon"></i>
     </el-upload>
-    
+
     <!-- 图片展示区域，独立显示 -->
     <div v-if="fileList.length" class="uploaded-images-container">
       <div
@@ -21,7 +21,7 @@
         class="image-item"
       >
         <img
-          :src="item.url"
+          :src="item"
           class="avatar"
         />
         <i class="el-icon-close delete-icon" @click="removeImage(index)"></i>
@@ -62,7 +62,8 @@ export default {
     // 上传成功回调
     handleAvatarSuccess (res, file) {
       const url = file.response.data.url // 获取新上传的 URL
-      this.fileList.push({url}) // 将新 URL 添加到 fileList
+      console.log('url', url)
+      this.fileList.push(url)
       // 触发 input 事件，更新父组件
       this.$emit('input', this.fileList)
     },
